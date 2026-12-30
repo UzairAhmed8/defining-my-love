@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>I Love You — In Every Language</title>
+
+  <!-- Google Fonts with graceful system cursive/serif fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================
+       RESET & ROMANTIC THEME TOKENS
+    ========================================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-obsidian: #09030f;
+      --bg-purple: #1b0726;
+      --bg-burgundy: #340928;
+      --pink-core: #ff4d94;
+      --pink-soft: #ff99c8;
+      --magenta-deep: #d9046c;
+      --text-white: #fff4f9;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, var(--bg-burgundy) 0%, var(--bg-purple) 45%, var(--bg-obsidian) 100%);
+      color: var(--text-white);
+      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* Ambient pulsing nebula glow */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 65% 55% at 50% 50%, rgba(255, 77, 148, 0.16) 0%, transparent 70%),
+        radial-gradient(circle at 20% 80%, rgba(138, 43, 226, 0.14) 0%, transparent 52%),
+        radial-gradient(circle at 80% 20%, rgba(217, 4, 108, 0.12) 0%, transparent 50%);
+      animation: auroraPulse 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraPulse {
+      0% { opacity: 0.7; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    /* Pure HTML5 2D Canvas rendering the 3D particle heart */
+    #heartCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Floating CSS tiny hearts layer */
+    #floatingHearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .mini-heart {
+      position: absolute;
+      bottom: -36px;
+      color: var(--pink-core);
+      opacity: 0;
+      filter: drop-shadow(0 0 8px rgba(255, 77, 148, 0.85));
+      animation: floatUp linear forwards;
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.55); opacity: 0; }
+      15% { opacity: 0.75; }
+      85% { opacity: 0.45; }
+      100% { transform: translateY(-112dvh) translateX(var(--dx, 35px)) rotate(var(--rot, 25deg)) scale(1.1); opacity: 0; }
+    }
+
+    /* =========================================
+       STAGE OVERLAY SYSTEM (Zero click blocking)
+    ========================================= */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+    }
+
+    .stage.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Subtle interaction hint */
+    .hint {
+      position: fixed;
+      top: clamp(0.9rem, 2.5dvh, 1.6rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: clamp(0.68rem, 1.8vw, 0.8rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 200, 225, 0.5);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      white-space: nowrap;
+    }
+
+    .hint.visible { opacity: 1; }
+
+    /* =========================================
+       STAGE 1: INTRODUCTION
+    ========================================= */
+    #stageIntro {
+      background: radial-gradient(circle at center, rgba(27, 7, 38, 0.25) 0%, rgba(9, 3, 15, 0.68) 100%);
+      z-index: 30;
+    }
+
+    .intro-kicker {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: clamp(0.72rem, 2vw, 0.9rem);
+      font-weight: 300;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 196, 224, 0.82);
+      margin-bottom: 1rem;
+      text-shadow: 0 0 18px rgba(255, 77, 148, 0.45);
+    }
+
+    .intro-title {
+      font-family: 'Great Vibes', 'Brush Script MT', cursive, serif;
+      font-size: clamp(2.6rem, 8.5vw, 5.6rem);
+      font-weight: 400;
+      line-height: 1.18;
+      color: #fff5fa;
+      text-shadow:
+        0 0 20px rgba(255, 77, 148, 0.78),
+        0 0 46px rgba(217, 4, 108, 0.5),
+        0 0 84px rgba(217, 4, 108, 0.28);
+      margin-bottom: 2.4rem;
+      max-width: 920px;
+    }
+
+    /* Glassmorphic glowing CTA button */
+    .glow-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.95rem 2.3rem;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, rgba(255, 77, 148, 0.3), rgba(155, 15, 90, 0.42));
+      border: 1px solid rgba(255, 175, 215, 0.65);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      pointer-events: auto;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow:
+        0 0 28px rgba(255, 77, 148, 0.45),
+        inset 0 0 18px rgba(255, 165, 210, 0.24);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      animation: btnPulse 2.4s ease-in-out infinite;
+    }
+
+    .glow-btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      border-color: rgba(255, 225, 240, 0.95);
+      box-shadow:
+        0 0 42px rgba(255, 77, 148, 0.78),
+        0 0 75px rgba(217, 4, 108, 0.48),
+        inset 0 0 22px rgba(255, 195, 225, 0.35);
+    }
+
+    .glow-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    @keyframes btnPulse {
+      0%, 100% { box-shadow: 0 0 22px rgba(255, 77, 148, 0.38), inset 0 0 14px rgba(255, 153, 200, 0.18); }
+      50% { box-shadow: 0 0 40px rgba(255, 77, 148, 0.72), 0 0 64px rgba(217, 4, 108, 0.34), inset 0 0 22px rgba(255, 180, 215, 0.3); }
+    }
+
+    /* =========================================
+       STAGE 3: 105 LANGUAGES IN CENTER
+    ========================================= */
+    .lang-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 86vw;
+      transform: translateY(-1.5dvh);
+    }
+
+    .lang-phrase {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.85rem, 6vw, 3.6rem);
+      font-weight: 600;
+      line-height: 1.28;
+      color: #ffffff;
+      text-shadow:
+        0 0 12px rgba(255, 255, 255, 0.85),
+        0 0 28px rgba(255, 77, 148, 0.92),
+        0 0 56px rgba(217, 4, 108, 0.65);
+      min-height: 1.35em;
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+
+    .lang-phrase.fading {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.95);
+    }
+
+    .lang-name {
+      margin-top: 0.55rem;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: clamp(0.75rem, 2vw, 0.95rem);
+      font-weight: 300;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(255, 208, 232, 0.92);
+      text-shadow: 0 0 14px rgba(255, 77, 148, 0.72);
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+
+    .lang-name.fading {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    /* Bottom Glass Pill Controls */
+    .controls-bar {
+      position: fixed;
+      bottom: clamp(1rem, 3dvh, 2.2rem);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      width: min(92vw, 440px);
+      padding: 0.75rem 1.1rem;
+      border-radius: 1.25rem;
+      background: rgba(20, 6, 28, 0.52);
+      border: 1px solid rgba(255, 165, 210, 0.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .controls-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff99c8, #ff4d94, #d9046c);
+      box-shadow: 0 0 10px rgba(255, 77, 148, 0.85);
+      transition: width 0.4s ease;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .counter {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      color: rgba(255, 220, 238, 0.9);
+    }
+
+    .ctrl-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .pill-btn {
+      background: rgba(255, 77, 148, 0.22);
+      border: 1px solid rgba(255, 165, 210, 0.45);
+      color: #fff;
+      padding: 0.36rem 0.9rem;
+      border-radius: 999px;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(255, 77, 148, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:active { transform: scale(0.95); }
+
+    /* =========================================
+       STAGE 4: SPECIAL CLIMAX MESSAGE
+    ========================================= */
+    .climax-box {
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .climax-line {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.5rem, 4.4vw, 2.6rem);
+      font-weight: 400;
+      line-height: 1.4;
+      color: #fff2f8;
+      text-shadow:
+        0 0 18px rgba(255, 77, 148, 0.78),
+        0 0 42px rgba(217, 4, 108, 0.48);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .climax-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .climax-big {
+      font-family: 'Great Vibes', 'Brush Script MT', cursive, serif;
+      font-size: clamp(2.8rem, 9vw, 5.4rem);
+      color: #ffffff;
+      margin-top: 0.45rem;
+      text-shadow:
+        0 0 16px rgba(255, 255, 255, 0.92),
+        0 0 38px rgba(255, 77, 148, 0.95),
+        0 0 78px rgba(217, 4, 108, 0.75);
+      opacity: 0;
+      transform: scale(0.84);
+      transition: opacity 0.95s ease, transform 0.95s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .climax-big.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* =========================================
+       STAGE 5: FINALE
+    ========================================= */
+    #stageFinale {
+      z-index: 30;
+      gap: 0.65rem;
+    }
+
+    .finale-title {
+      font-family: 'Great Vibes', 'Brush Script MT', cursive, serif;
+      font-size: clamp(3.1rem, 10.5vw, 6.2rem);
+      font-weight: 400;
+      line-height: 1.12;
+      color: #ffffff;
+      text-shadow:
+        0 0 18px rgba(255, 255, 255, 0.88),
+        0 0 42px rgba(255, 77, 148, 0.95),
+        0 0 88px rgba(217, 4, 108, 0.72);
+    }
+
+    .finale-sub {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.2rem, 3.4vw, 1.85rem);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: rgba(255, 224, 238, 0.95);
+      text-shadow: 0 0 22px rgba(255, 77, 148, 0.65);
+      margin-bottom: 2rem;
+      max-width: 640px;
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <canvas id="heartCanvas"></canvas>
+  <div id="floatingHearts"></div>
+  <div id="hintText" class="hint">Move or drag gently to tilt the heart</div>
+
+  <!-- Stage 1: Intro -->
+  <section id="stageIntro" class="stage active">
+    <p class="intro-kicker">A little universe made just for you</p>
+    <h1 class="intro-title">I made something special for you...</h1>
+    <button id="startBtn" type="button" class="glow-btn">
+      <span>Open My Heart</span>
+      <span>❤️</span>
+    </button>
+  </section>
+
+  <!-- Stage 3: Languages -->
+  <section id="stageLanguages" class="stage">
+    <div class="lang-wrap">
+      <div id="langPhrase" class="lang-phrase">I love you</div>
+      <div id="langName" class="lang-name">English</div>
+    </div>
+  </section>
+
+  <!-- Bottom Controls for Stage 3 -->
+  <div id="controlsBar" class="controls-bar">
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <div class="controls-row">
+      <span id="counterText" class="counter">1 / 106</span>
+      <div class="ctrl-btns">
+        <button id="pauseBtn" type="button" class="pill-btn">Pause</button>
+        <button id="skipBtn" type="button" class="pill-btn">Skip to Finale</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 4: Climax -->
+  <section id="stageClimax" class="stage">
+    <div class="climax-box">
+      <p id="climax1" class="climax-line">No matter what language I speak,</p>
+      <p id="climax2" class="climax-line">my heart will always say the same thing...</p>
+      <h2 id="climax3" class="climax-big">I LOVE YOU ❤️</h2>
+    </div>
+  </section>
+
+  <!-- Stage 5: Finale -->
+  <section id="stageFinale" class="stage">
+    <h1 class="finale-title">I LOVE YOU ❤️</h1>
+    <p class="finale-sub">In every language, in every universe, always.</p>
+    <button id="replayBtn" type="button" class="glow-btn">
+      <span>Watch Again</span>
+      <span>↺</span>
+    </button>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. 106 LANGUAGES OF "I LOVE YOU"
+      ===================================================================== */
+      const LANGUAGES = [
+        { lang: "English", text: "I love you" },
+        { lang: "Urdu", text: "میں تم سے پیار کرتا ہوں" },
+        { lang: "Arabic", text: "أحبك" },
+        { lang: "French", text: "Je t'aime" },
+        { lang: "Spanish", text: "Te amo" },
+        { lang: "Turkish", text: "Seni seviyorum" },
+        { lang: "Korean", text: "사랑해" },
+        { lang: "Japanese", text: "愛してる" },
+        { lang: "Chinese", text: "我爱你" },
+        { lang: "German", text: "Ich liebe dich" },
+        { lang: "Italian", text: "Ti amo" },
+        { lang: "Hindi", text: "मैं तुमसे प्यार करता हूँ" },
+        { lang: "Portuguese", text: "Eu te amo" },
+        { lang: "Russian", text: "Я тебя люблю" },
+        { lang: "Persian", text: "دوستت دارم" },
+        { lang: "Bengali", text: "আমি তোমাকে ভালোবাসি" },
+        { lang: "Punjabi", text: "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ" },
+        { lang: "Sindhi", text: "مان توسان پيار ڪيان ٿو" },
+        { lang: "Pashto", text: "زه تا سره مینه لرم" },
+        { lang: "Dutch", text: "Ik hou van jou" },
+        { lang: "Swedish", text: "Jag älskar dig" },
+        { lang: "Greek", text: "Σ' αγαπώ" },
+        { lang: "Hebrew", text: "אני אוהב אותך" },
+        { lang: "Thai", text: "ฉันรักคุณ" },
+        { lang: "Vietnamese", text: "Anh yêu em" },
+        { lang: "Indonesian", text: "Aku cinta kamu" },
+        { lang: "Malay", text: "Saya cinta padamu" },
+        { lang: "Filipino", text: "Mahal kita" },
+        { lang: "Swahili", text: "Nakupenda" },
+        { lang: "Polish", text: "Kocham Cię" },
+        { lang: "Ukrainian", text: "Я тебе кохаю" },
+        { lang: "Czech", text: "Miluji tě" },
+        { lang: "Romanian", text: "Te iubesc" },
+        { lang: "Hungarian", text: "Szeretlek" },
+        { lang: "Finnish", text: "Minä rakastan sinua" },
+        { lang: "Norwegian", text: "Jeg elsker deg" },
+        { lang: "Danish", text: "Jeg elsker dig" },
+        { lang: "Irish", text: "Taim i' ngra leat" },
+        { lang: "Welsh", text: "Rwy'n dy garu di" },
+        { lang: "Scottish Gaelic", text: "Tha gaol agam ort" },
+        { lang: "Icelandic", text: "Ég elska þig" },
+        { lang: "Catalan", text: "T'estimo" },
+        { lang: "Basque", text: "Maite zaitut" },
+        { lang: "Galician", text: "Quérote" },
+        { lang: "Croatian", text: "Volim te" },
+        { lang: "Serbian", text: "Волим те" },
+        { lang: "Bosnian", text: "Volim te" },
+        { lang: "Slovenian", text: "Ljubim te" },
+        { lang: "Slovak", text: "Ľúbim ťa" },
+        { lang: "Bulgarian", text: "Обичам те" },
+        { lang: "Albanian", text: "Të dua" },
+        { lang: "Macedonian", text: "Те сакам" },
+        { lang: "Lithuanian", text: "Aš tave myliu" },
+        { lang: "Latvian", text: "Es tevi mīlu" },
+        { lang: "Estonian", text: "Ma armastan sind" },
+        { lang: "Georgian", text: "მიყვარხარ" },
+        { lang: "Armenian", text: "Ես սիրում եմ քեզ" },
+        { lang: "Azerbaijani", text: "Səni sevirəm" },
+        { lang: "Kazakh", text: "Мен сені сүйемін" },
+        { lang: "Uzbek", text: "Men seni sevaman" },
+        { lang: "Tajik", text: "Ман туро дӯст медорам" },
+        { lang: "Turkmen", text: "Men seni söýýärin" },
+        { lang: "Mongolian", text: "Би чамд хайртай" },
+        { lang: "Nepali", text: "म तिमीलाई माया गर्छु" },
+        { lang: "Sinhala", text: "මම ඔයාට ආදරෙයි" },
+        { lang: "Tamil", text: "நான் உன்னை காதலிக்கிறேன்" },
+        { lang: "Telugu", text: "నేను నిన్ను ప్రేమిస్తున్నాను" },
+        { lang: "Malayalam", text: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു" },
+        { lang: "Kannada", text: "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ" },
+        { lang: "Gujarati", text: "હું તને પ્રેમ કરું છું" },
+        { lang: "Marathi", text: "मी तुझ्यावर प्रेम करतो" },
+        { lang: "Burmese", text: "မင်းကိုချစ်တယ်" },
+        { lang: "Khmer", text: "បងស្រលាញ់អូន" },
+        { lang: "Lao", text: "ຂ້ອຍຮັກເຈົ້າ" },
+        { lang: "Tibetan", text: "ང་ཁྱོད་ལ་དགའ་པོ་ཡོད" },
+        { lang: "Hawaiian", text: "Aloha wau iā ʻoe" },
+        { lang: "Maori", text: "Kei te aroha au ki a koe" },
+        { lang: "Samoan", text: "Ou te alofa ia te oe" },
+        { lang: "Zulu", text: "Ngiyakuthanda" },
+        { lang: "Xhosa", text: "Ndiyakuthanda" },
+        { lang: "Yoruba", text: "Mo nifẹ rẹ" },
+        { lang: "Igbo", text: "A hụrụ m gị n'anya" },
+        { lang: "Hausa", text: "Ina son ki" },
+        { lang: "Amharic", text: "አፈቅርሃለሁ" },
+        { lang: "Somali", text: "Waan ku jeclahay" },
+        { lang: "Malagasy", text: "Tiako ianao" },
+        { lang: "Afrikaans", text: "Ek het jou lief" },
+        { lang: "Esperanto", text: "Mi amas vin" },
+        { lang: "Latin", text: "Te amo" },
+        { lang: "Klingon", text: "qamuSHa'" },
+        { lang: "Elvish (Sindarin)", text: "Gi melin" },
+        { lang: "Maltese", text: "Inħobbok" },
+        { lang: "Luxembourgish", text: "Ech hunn dech gär" },
+        { lang: "Corsican", text: "Ti tengu caru" },
+        { lang: "Frisian", text: "Ik hâld fan dy" },
+        { lang: "Yiddish", text: "איך האָב דיך ליב" },
+        { lang: "Tongan", text: "ʻOku ou ʻofa ʻiate koe" },
+        { lang: "Fijian", text: "Au lomani iko" },
+        { lang: "Cherokee", text: "gvgeyui" },
+        { lang: "Navajo", text: "Ayóóʼánííníshní" },
+        { lang: "Inuktitut", text: "Nagligivagit" },
+        { lang: "Quechua", text: "Kuyayki" },
+        { lang: "Guarani", text: "Rohayhu" },
+        { lang: "Haitian Creole", text: "Mwen renmen ou" },
+        { lang: "Kurmanji", text: "Ez te hez dikim" },
+        { lang: "Tatar", text: "Мин сине яратам" }
+      ];
+
+      /* =====================================================================
+         2. PURE HTML5 2D CANVAS WITH REAL 3D PROJECTION & GLOW SPRITES
+      ===================================================================== */
+      const canvas = document.getElementById('heartCanvas');
+      const ctx = canvas.getContext('2d', { alpha: true });
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      // Pre-render soft radial glow sprites onto offscreen canvases for 60fps mobile speed
+      function createGlowSprite(innerColor, midColor, outerColor) {
+        const off = document.createElement('canvas');
+        off.width = 64;
+        off.height = 64;
+        const octx = off.getContext('2d');
+        const g = octx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, innerColor);
+        g.addColorStop(0.28, midColor);
+        g.addColorStop(0.65, outerColor);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = g;
+        octx.fillRect(0, 0, 64, 64);
+        return off;
+      }
+
+      const SPRITES = [
+        createGlowSprite('rgba(255,255,255,1)', 'rgba(255,153,200,0.85)', 'rgba(255,77,148,0.18)'),
+        createGlowSprite('rgba(255,235,246,1)', 'rgba(255,77,148,0.9)', 'rgba(217,4,108,0.2)'),
+        createGlowSprite('rgba(255,240,255,0.95)', 'rgba(220,100,255,0.75)', 'rgba(130,20,180,0.16)'),
+        createGlowSprite('rgba(255,255,255,1)', 'rgba(255,190,220,0.8)', 'rgba(255,77,148,0.12)')
+      ];
+
+      // Responsive particle count
+      const isMobile = width < 700;
+      const HEART_COUNT = isMobile ? 2200 : 2850;
+      const DUST_COUNT = isMobile ? 260 : 420;
+
+      // Build 3D volumetric parametric heart + scattered galaxy cloud coordinates
+      const heartParticles = new Array(HEART_COUNT);
+      for (let i = 0; i < HEART_COUNT; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const rFill = 0.7 + Math.pow(Math.random(), 0.42) * 0.34;
+        const depth = (1 - Math.abs(hy) / 22) * 6.5 + 1.8;
+
+        // Cloud origin for dramatic swirl-in convergence
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 26 + Math.random() * 52;
+
+        heartParticles[i] = {
+          tx: hx * rFill,
+          ty: hy * rFill - 1.2,
+          tz: (Math.random() - 0.5) * depth * 2 * (Math.random() * 0.75 + 0.25),
+          cx: Math.cos(angle) * radius,
+          cy: (Math.random() - 0.5) * 58,
+          cz: Math.sin(angle) * radius,
+          sprite: SPRITES[i % SPRITES.length],
+          size: 0.9 + Math.random() * 1.45,
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+
+      // Ambient drifting stardust
+      const dustParticles = new Array(DUST_COUNT);
+      for (let i = 0; i < DUST_COUNT; i++) {
+        dustParticles[i] = {
+          bx: (Math.random() - 0.5) * 90,
+          by: (Math.random() - 0.5) * 70,
+          bz: (Math.random() - 0.5) * 60,
+          sprite: SPRITES[Math.random() > 0.45 ? 2 : 0],
+          size: 0.55 + Math.random() * 1.15,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.3 + Math.random() * 0.6
+        };
+      }
+
+      // Animation state targets (smoothly damped every frame)
+      const state = {
+        formation: 0, targetFormation: 0,
+        scale: 1, targetScale: 1,
+        beatPower: 0, targetBeatPower: 0,
+        dustRush: 0, targetDustRush: 0,
+        glowBoost: 0, targetGlowBoost: 0,
+        shockwave: 0, shockwaveActive: false
+      };
+
+      // Smooth mouse / touch parallax rotation
+      let targetRotX = 0;
+      let targetRotY = 0;
+      let rotX = 0;
+      let rotY = 0;
+
+      function handlePointer(clientX, clientY) {
+        const nx = (clientX / width) * 2 - 1;
+        const ny = (clientY / height) * 2 - 1;
+        targetRotY = nx * 0.5;
+        targetRotX = -ny * 0.32;
+      }
+
+      window.addEventListener('mousemove', (e) => handlePointer(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          handlePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      function damp(curr, target, speed, dt) {
+        return curr + (target - curr) * (1 - Math.exp(-speed * dt));
+      }
+
+      // Realistic double-beat ("lub-dub") heartbeat multiplier
+      function getHeartbeat(sec) {
+        const c = sec % 1.35;
+        const lub = Math.exp(-Math.pow((c - 0.16) / 0.065, 2)) * 0.095;
+        const dub = Math.exp(-Math.pow((c - 0.34) / 0.055, 2)) * 0.055;
+        return 1 + (lub + dub) * state.beatPower;
+      }
+
+      let lastTime = performance.now();
+      const startTime = lastTime;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const elapsed = (now - startTime) / 1000;
+
+        // Smoothly damp state
+        state.formation = damp(state.formation, state.targetFormation, 1.9, dt);
+        state.scale = damp(state.scale, state.targetScale, 2.2, dt);
+        state.beatPower = damp(state.beatPower, state.targetBeatPower, 2.2, dt);
+        state.dustRush = damp(state.dustRush, state.targetDustRush, 2.0, dt);
+        state.glowBoost = damp(state.glowBoost, state.targetGlowBoost, 2.2, dt);
+
+        rotX = damp(rotX, targetRotX, 3.5, dt);
+        rotY = damp(rotY, targetRotY, 3.5, dt);
+
+        const autoYaw = elapsed * 0.32;
+        const yaw = rotY + Math.sin(autoYaw) * 0.24;
+        const pitch = rotX + Math.sin(elapsed * 0.22) * 0.06;
+
+        const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+        const cosX = Math.cos(pitch), sinX = Math.sin(pitch);
+
+        ctx.clearRect(0, 0, width, height);
+
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const baseUnit = Math.min(width, height) / (isMobile ? 42 : 40);
+        const pulse = getHeartbeat(elapsed) * state.scale;
+        const fov = 56;
+
+        // Ambient radial core glow behind the heart
+        const coreRadius = Math.min(width, height) * (0.28 + state.glowBoost * 0.14) * pulse;
+        const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreRadius);
+        coreGrad.addColorStop(0, `rgba(255, 77, 148, ${0.18 + state.glowBoost * 0.22})`);
+        coreGrad.addColorStop(0.5, `rgba(217, 4, 108, ${0.08 + state.glowBoost * 0.1})`);
+        coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Climax shockwave ring
+        if (state.shockwaveActive) {
+          state.shockwave += dt * 1.15;
+          if (state.shockwave >= 1) {
+            state.shockwaveActive = false;
+            state.shockwave = 0;
+          } else {
+            const sr = state.shockwave * Math.max(width, height) * 0.55;
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 165, 210, ${(1 - state.shockwave) * 0.65})`;
+            ctx.lineWidth = 3 * (1 - state.shockwave) + 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, sr, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Additive blending for magical glowing particles
+        ctx.globalCompositeOperation = 'lighter';
+
+        // 1. Draw ambient stardust
+        const rush = state.dustRush;
+        for (let i = 0; i < DUST_COUNT; i++) {
+          const d = dustParticles[i];
+          const px = d.bx * (1 - rush * 0.9);
+          const py = (d.by + Math.sin(elapsed * d.speed + d.phase) * 2.2) * (1 - rush * 0.9);
+          const pz = d.bz * (1 - rush * 0.9);
+
+          const persp = fov / (fov + pz + 45);
+          if (persp <= 0) continue;
+
+          const sx = cx + px * baseUnit * persp;
+          const sy = cy + py * baseUnit * persp;
+          const drawSize = d.size * baseUnit * persp * 1.35;
+
+          ctx.globalAlpha = 0.25 + 0.25 * Math.sin(elapsed * 2 + d.phase);
+          ctx.drawImage(d.sprite, sx - drawSize, sy - drawSize, drawSize * 2, drawSize * 2);
+        }
+
+        // 2. Draw 3D Volumetric Heart Particles
+        const f = state.formation;
+        const sizeBoost = 1 + state.glowBoost * 0.45;
+        for (let i = 0; i < HEART_COUNT; i++) {
+          const p = heartParticles[i];
+          const shimmer = (1 - f) * 0.5 + f * 0.14;
+
+          // Interpolate from galaxy cloud to parametric 3D heart
+          let x = (p.cx + (p.tx - p.cx) * f + Math.sin(elapsed * 1.4 + p.phase) * shimmer) * pulse;
+          let y = (p.cy + (p.ty - p.cy) * f + Math.cos(elapsed * 1.2 + p.phase) * shimmer) * pulse;
+          let z = (p.cz + (p.tz - p.cz) * f) * pulse;
+
+          // 3D rotation around Y then X
+          const rx = x * cosY - z * sinY;
+          const rz1 = x * sinY + z * cosY;
+          const ry = y * cosX - rz1 * sinX;
+          const rz = y * sinX + rz1 * cosX;
+
+          const persp = fov / (fov + rz + 32);
+          if (persp <= 0) continue;
+
+          const sx = cx + rx * baseUnit * persp;
+          const sy = cy + ry * baseUnit * persp;
+          const drawSize = p.size * baseUnit * persp * 0.44 * sizeBoost;
+
+          ctx.globalAlpha = Math.min(1, (0.35 + f * 0.5 + state.glowBoost * 0.25) * persp);
+          ctx.drawImage(p.sprite, sx - drawSize, sy - drawSize, drawSize * 2, drawSize * 2);
+        }
+
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      }
+
+      requestAnimationFrame(animate);
+
+      /* =====================================================================
+         3. FLOATING CSS TINY HEARTS
+      ===================================================================== */
+      const heartsLayer = document.getElementById('floatingHearts');
+      let heartSpawner = null;
+
+      function spawnMiniHeart() {
+        const el = document.createElement('div');
+        el.className = 'mini-heart';
+        el.textContent = Math.random() > 0.35 ? '♥' : '❤';
+        const dur = 7 + Math.random() * 6;
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.fontSize = (11 + Math.random() * 16) + 'px';
+        el.style.animationDuration = dur + 's';
+        el.style.setProperty('--dx', (Math.random() - 0.5) * 85 + 'px');
+        el.style.setProperty('--rot', (Math.random() - 0.5) * 55 + 'deg');
+        heartsLayer.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, dur * 1000 + 200);
+      }
+
+      function startFloatingHearts() {
+        heartsLayer.style.opacity = '1';
+        if (!heartSpawner) heartSpawner = setInterval(spawnMiniHeart, 520);
+      }
+
+      function stopFloatingHearts() {
+        heartsLayer.style.opacity = '0';
+        if (heartSpawner) { clearInterval(heartSpawner); heartSpawner = null; }
+      }
+
+      /* =====================================================================
+         4. 5-STAGE STORYTELLING CONTROLLER
+      ===================================================================== */
+      const stageIntro = document.getElementById('stageIntro');
+      const stageLanguages = document.getElementById('stageLanguages');
+      const stageClimax = document.getElementById('stageClimax');
+      const stageFinale = document.getElementById('stageFinale');
+      const hintText = document.getElementById('hintText');
+
+      const startBtn = document.getElementById('startBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const skipBtn = document.getElementById('skipBtn');
+      const replayBtn = document.getElementById('replayBtn');
+
+      const langPhrase = document.getElementById('langPhrase');
+      const langName = document.getElementById('langName');
+      const controlsBar = document.getElementById('controlsBar');
+      const progressFill = document.getElementById('progressFill');
+      const counterText = document.getElementById('counterText');
+
+      const climax1 = document.getElementById('climax1');
+      const climax2 = document.getElementById('climax2');
+      const climax3 = document.getElementById('climax3');
+
+      let activeStage = 'intro';
+      let langIndex = 0;
+      let isPaused = false;
+      let langTimer = null;
+      let timers = [];
+
+      function schedule(fn, ms) {
+        const id = setTimeout(fn, ms);
+        timers.push(id);
+        return id;
+      }
+
+      function clearAllTimers() {
+        timers.forEach(clearTimeout);
+        timers = [];
+        if (langTimer) { clearInterval(langTimer); langTimer = null; }
+      }
+
+      function showLanguage(idx) {
+        const item = LANGUAGES[idx];
+        if (!item) return;
+        langPhrase.classList.add('fading');
+        langName.classList.add('fading');
+        setTimeout(() => {
+          langPhrase.textContent = item.text;
+          langName.textContent = item.lang;
+          progressFill.style.width = (((idx + 1) / LANGUAGES.length) * 100) + '%';
+          counterText.textContent = (idx + 1) + ' / ' + LANGUAGES.length;
+          langPhrase.classList.remove('fading');
+          langName.classList.remove('fading');
+        }, 280);
+      }
+
+      function beginLanguages() {
+        if (langTimer) clearInterval(langTimer);
+        langIndex = 0;
+        isPaused = false;
+        pauseBtn.textContent = 'Pause';
+        showLanguage(0);
+
+        langTimer = setInterval(() => {
+          if (isPaused || activeStage !== 'languages') return;
+          langIndex++;
+          if (langIndex >= LANGUAGES.length) {
+            clearInterval(langTimer);
+            langTimer = null;
+            triggerClimax();
+            return;
+          }
+          showLanguage(langIndex);
+        }, 1600);
+      }
+
+      function triggerClimax() {
+        if (activeStage === 'climax' || activeStage === 'finale') return;
+        activeStage = 'climax';
+        clearAllTimers();
+
+        controlsBar.classList.remove('visible');
+        stageLanguages.classList.remove('active');
+
+        state.targetDustRush = 1;
+        state.targetScale = 1.24;
+        state.targetBeatPower = 1.5;
+        state.targetGlowBoost = 1;
+        state.shockwave = 0;
+        state.shockwaveActive = true;
+
+        climax1.classList.remove('show');
+        climax2.classList.remove('show');
+        climax3.classList.remove('show');
+        stageClimax.classList.add('active');
+
+        schedule(() => climax1.classList.add('show'), 400);
+        schedule(() => climax2.classList.add('show'), 1800);
+        schedule(() => climax3.classList.add('show'), 3200);
+        schedule(() => triggerFinale(), 6200);
+      }
+
+      function triggerFinale() {
+        activeStage = 'finale';
+        stageClimax.classList.remove('active');
+
+        state.targetScale = 1.15;
+        state.targetDustRush = 0.2;
+        state.targetBeatPower = 1.2;
+        state.targetGlowBoost = 0.7;
+
+        schedule(() => stageFinale.classList.add('active'), 400);
+      }
+
+      // Start button (instant zero-lag transition)
+      startBtn.addEventListener('click', () => {
+        if (activeStage !== 'intro') return;
+        activeStage = 'forming';
+        stageIntro.classList.remove('active');
+        hintText.classList.add('visible');
+        startFloatingHearts();
+
+        state.targetFormation = 1;
+        state.targetBeatPower = 1;
+        state.targetGlowBoost = 0.35;
+
+        schedule(() => {
+          activeStage = 'languages';
+          stageLanguages.classList.add('active');
+          controlsBar.classList.add('visible');
+          beginLanguages();
+        }, 1600);
+      });
+
+      pauseBtn.addEventListener('click', () => {
+        isPaused = !isPaused;
+        pauseBtn.textContent = isPaused ? 'Play' : 'Pause';
+      });
+
+      skipBtn.addEventListener('click', () => {
+        if (activeStage === 'languages') triggerClimax();
+      });
+
+      replayBtn.addEventListener('click', () => {
+        clearAllTimers();
+        activeStage = 'intro';
+        isPaused = false;
+
+        controlsBar.classList.remove('visible');
+        hintText.classList.remove('visible');
+        stopFloatingHearts();
+
+        stageFinale.classList.remove('active');
+        stageClimax.classList.remove('active');
+        stageLanguages.classList.remove('active');
+
+        state.targetFormation = 0;
+        state.targetScale = 1;
+        state.targetBeatPower = 0;
+        state.targetDustRush = 0;
+        state.targetGlowBoost = 0;
+
+        progressFill.style.width = '0%';
+        counterText.textContent = '1 / ' + LANGUAGES.length;
+
+        schedule(() => stageIntro.classList.add('active'), 450);
+      });
+    })();
+  </script>
+</body>
+</html>
